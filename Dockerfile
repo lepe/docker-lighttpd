@@ -1,11 +1,9 @@
 # Dockerfile for lighttpd
 
-FROM alpine
-
-ENV LIGHTTPD_VERSION=1.4.61-r1
+FROM intellisrc/alpine:3.22
 
 RUN apk add --update --no-cache \
-	lighttpd=${LIGHTTPD_VERSION} \
+	lighttpd \
 	lighttpd-mod_auth \
   && rm -rf /var/cache/apk/*
 
