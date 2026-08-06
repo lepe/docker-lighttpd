@@ -1,6 +1,6 @@
 # Dockerfile for lighttpd
 
-FROM intellisrc/alpine:3.22
+FROM intellisrc/alpine:3.24
 
 RUN apk add --update --no-cache \
 	lighttpd \
@@ -10,10 +10,11 @@ RUN apk add --update --no-cache \
 COPY etc/lighttpd/* /etc/lighttpd/
 COPY start.sh /usr/local/bin/
 
-RUN mkdir -p /var/log/lighttpd/
-RUN mkdir -p /var/cache/lighttpd/
-RUN chown -R lighttpd:lighttpd /var/log/lighttpd/
-RUN chown -R lighttpd:lighttpd /var/cache/lighttpd/
+RUN mkdir -p /var/log/lighttpd/ && \
+	mkdir -p /var/cache/lighttpd/uploads && \
+	mkdir -p /var/cache/lighttpd/compress && \
+	chown -R lighttpd:lighttpd /var/log/lighttpd/ && \
+	chown -R lighttpd:lighttpd /var/cache/lighttpd/
 
 EXPOSE 80
 
