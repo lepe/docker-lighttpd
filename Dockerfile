@@ -2,7 +2,7 @@
 
 FROM intellisrc/alpine:edge
 
-ENV WEB_UID=""
+ENV WEB_UID="555" WEB_GID="555"
 
 RUN apk add --update --no-cache \
 	lighttpd \
