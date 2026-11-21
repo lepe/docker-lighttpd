@@ -27,6 +27,12 @@ In the instructions that follow, replace:
 
 ### Start a container with Docker
 
+Set `WEB_UID` to a positive decimal UID, such as `1000`, to change the
+`lighttpd` user's UID at startup. For Docker, add `-e WEB_UID=1000` to
+`docker run`. For Compose, add `WEB_UID: "1000"` under the service's
+`environment` section. If `WEB_UID` is unset or empty, the account keeps its
+existing UID.
+
 With the default configuration files:
 
 	$ sudo docker run --rm -t -v <home-directory>:/var/www/localhost/htdocs -p <http-port>:80 sebp/lighttpd

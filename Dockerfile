@@ -1,6 +1,8 @@
 # Dockerfile for lighttpd
 
-FROM intellisrc/alpine:3.24
+FROM intellisrc/alpine:edge
+
+ENV WEB_UID=""
 
 RUN apk add --update --no-cache \
 	lighttpd \
