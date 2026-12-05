@@ -19,13 +19,26 @@ validate_id() {
 	fi
 }
 
-validate_id WEB_UID "$WEB_UID" /etc/passwd || exit 1
-validate_id WEB_GID "$WEB_GID" /etc/group || exit 1
+# Apply WEB_UID/WEB_GID to the lighttpd account. Safe to run more than once.
+set_web_ids() {
+	validate_id WEB_UID "$WEB_UID" /etc/passwd || return 1
+	validate_id WEB_GID "$WEB_GID" /etc/group || return 1
 
-# Update the account without recursively changing ownership of its home.
-sed -i "s/^\(lighttpd:[^:]*:\)[^:]*:/\1$WEB_GID:/" /etc/group || exit 1
-sed -i "s/^\(lighttpd:[^:]*:\)[^:]*:[^:]*:/\1$WEB_UID:$WEB_GID:/" /etc/passwd || exit 1
-chown -R lighttpd:lighttpd /var/log/lighttpd/ /var/cache/lighttpd/ || exit 1
+	# Update the account without recursively changing ownership of its home.
+	sed -i "s/^\(lighttpd:[^:]*:\)[^:]*:/\1$WEB_GID:/" /etc/group || return 1
+	sed -i "s/^\(lighttpd:[^:]*:\)[^:]*:[^:]*:/\1$WEB_UID:$WEB_GID:/" /etc/passwd || return 1
+	chown -R lighttpd:lighttpd /var/log/lighttpd/ /var/cache/lighttpd/ || return 1
+}
+
+# "start.sh --set-ids": only apply the IDs and exit.
+# For derived images that chown files as lighttpd before handing over to this script,
+# so that the account already has its final IDs by then.
+if [ "$1" = "--set-ids" ]; then
+	set_web_ids
+	exit $?
+fi
+
+set_web_ids || exit 1
 
 if [ ! -d /etc/lighttpd/lighttpd.d ]; then
 	mkdir /etc/lighttpd/lighttpd.d/
